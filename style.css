@@ -1,0 +1,196 @@
+/* === GLOBAL === */
+body {
+    background-image: url('../planoDeFundo.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    height: 100vh;
+    margin: 0;
+    font-family: Arial, Tahoma, Geneva, Verdana, sans-serif;
+    color: #333;
+  }
+  
+  h2, h3 {
+    margin-bottom: 20px;
+    font-weight: 700;
+    text-align: center;
+  }
+  
+  h5 {
+    color: #34495e;
+    font-weight: 600;
+    margin-top: 25px;
+  }
+  
+  /* === LOGO === */
+  .logo {
+    max-width: 200px;
+  }
+  
+  /* === BOTÕES === */
+  .btn-custom {
+    background-color: #539D58;
+    color: white;
+    border: none;
+    padding: 15px;
+    font-size: 18px;
+    border-radius: 8px;
+    transition: background-color 0.3s ease;
+    text-decoration: none;
+    display: block;
+    width: 100%;
+  }
+  
+  .btn-custom:hover {
+    background-color: #437e49;
+    color: white;
+  }
+  
+  .btn-sm {
+    margin-right: 5px;
+  }
+  
+  .btn-warning.btn-sm {
+    background-color: #ffc107;
+    color: #000;
+    border: none;
+  }
+  
+  .btn-danger.btn-sm {
+    background-color: #dc3545;
+    border: none;
+  }
+  
+  .btn-success {
+    background-color: #539D58;
+    border: none;
+  }
+  
+  .btn-primary {
+    background-color: #007bff;
+    border: none;
+    font-weight: 500;
+  }
+  
+  a.btn-secondary {
+    background-color: #6c757d;
+    border: none;
+    font-weight: 600;
+    transition: background-color 0.3s ease;
+  }
+  
+  a.btn-secondary:hover {
+    background-color: #5a6268;
+  }
+  
+  /* === CONTAINERS === */
+  .button-container {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    max-width: 350px;
+    margin: 0 auto;
+  }
+  
+  /* === FORMULÁRIOS === */
+  form {
+    background-color: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    margin-bottom: 30px;
+  }
+  
+  input.form-control,
+  select.form-select {
+    border-radius: 6px;
+    border: 1px solid #ccc;
+  }
+  
+  /* === CARTÕES === */
+  .card {
+    border: 1px solid #ddd;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    border-radius: 12px;
+    margin-bottom: 2.5rem;
+  }
+  
+  .card-header {
+    background-color: #539D58 !important;
+    color: #fff !important;
+    font-size: 1.3rem;
+    font-weight: 700;
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+    padding: 1rem 1.5rem;
+    border-bottom: none;
+  }
+  
+  /* === LISTAS === */
+  .list-group-item {
+    background-color: #f8f9fa;
+    font-weight: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    border-radius: 5px;
+    margin-bottom: 4px;
+    color: #34495e;
+  }
+  
+  .list-group-item::after {
+    content: '';
+    display: inline-block;
+    margin-left: 10px;
+    font-weight: 900;
+  }
+  
+  /* === TABELAS === */
+  table {
+    background: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-top: 15px;
+  }
+  
+  thead tr {
+    background: #539D58;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+  }
+  
+  thead th {
+    border: none !important;
+    padding: 12px 10px;
+  }
+  
+  tbody tr:hover {
+    background-color: #e9f5ea;
+    transition: background-color 0.3s ease;
+  }
+  
+  tbody td {
+    padding: 12px 10px;
+    vertical-align: middle;
+    text-align: center;
+  }
+  
+  /* === MODAL === */
+  .modal-content {
+    background-color: rgba(255, 255, 255, 0.95);
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.4);
+  }
+  
+  /* === ALERTAS === */
+  .text-danger {
+    font-weight: 600;
+    font-size: 1.2rem;
+    text-align: center;
+    margin-top: 3rem;
+  }
+  

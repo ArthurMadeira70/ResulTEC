@@ -65,94 +65,166 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $gabarito_id && $aluno) {
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
-<title>Respostas</title>
+<title>Registrar Respostas</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    background: linear-gradient(135deg, #00695c, #11301b, #539d58);
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Red Hat Display', sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px;
+  }
+
+  .container-box {
+    background: #fff;
+    border-radius: 15px;
+    padding: 30px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    width: 100%;
+    max-width: 900px;
+    animation: fadeIn 0.6s ease-in-out;
+  }
+
+  h2, h3 {
+    font-weight: bold;
+    color: #1b5e20;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .btn-primary {
+    background-color: #2e7d32;
+    border: none;
+  }
+  .btn-primary:hover {
+    background-color: #1b5e20;
+  }
+
+  .btn-secondary {
+    background-color: #6c757d;
+  }
+
+  .card {
+    border-radius: 12px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+  }
+
+  .badge {
+    font-size: 0.95rem;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
 </head>
-<body class="container py-4">
+<body>
 
-<a href="index.html" class="btn btn-secondary mb-3">🏠 Home</a> 
-<a href="relatorio.php">Relatório de Provas</a>
+<div class="container-box">
 
-<h2>✍️ Registrar Respostas</h2>
+  <div class="d-flex justify-content-between mb-3">
+    <a href="index.html" class="btn btn-secondary">voltar</a>
+    <a href="relatorio.php" class="btn btn-outline-success">📑 Relatório de Provas</a>
+  </div>
 
-<?php if($erro_scanner): ?>
-<div class="alert alert-danger"><?php echo $erro_scanner; ?></div>
-<?php endif; ?>
+  <h2>✍️ Registrar Respostas</h2>
 
-<form method="post" enctype="multipart/form-data" class="mb-4">
-  <div class="mb-3">
-    <label>Escolher Gabarito</label>
-    <select name="gabarito_id" class="form-select" required onchange="this.form.submit()">
-      <option value="">-- Selecione --</option>
+  <?php if($erro_scanner): ?>
+  <div class="alert alert-danger"><?php echo $erro_scanner; ?></div>
+  <?php endif; ?>
+
+  <form method="post" enctype="multipart/form-data" class="mb-4">
+    <div class="mb-3">
+      <label class="form-label fw-bold">Escolher Gabarito</label>
+      <select name="gabarito_id" class="form-select" required onchange="this.form.submit()">
+        <option value="">-- Selecione --</option>
+        <?php
+        $q = $pdo->query("
+              SELECT g.id, g.nome_prova, t.ano, c.sigla 
+              FROM gabaritos g
+              JOIN turmas t ON t.id=g.turma_id
+              JOIN cursos c ON c.id=t.curso_id
+              WHERE g.questao = 1
+              ORDER BY g.nome_prova, c.sigla, t.ano
+          ");
+        foreach($q as $g){
+          $sel = ($gabarito_id==$g['id']) ? 'selected' : '';
+          $turmaLabel = $g['ano']."º ".$g['sigla'];
+          echo "<option value='".$g['id']."' $sel>".$g['nome_prova']." - ".$turmaLabel."</option>";
+        }
+        ?>
+      </select>
+    </div>
+
+    <?php if($gabarito_id): ?>
+    <div class="mb-3">
+      <label class="form-label fw-bold">Aluno</label>
+      <input type="text" name="aluno" class="form-control" required value="<?php echo htmlspecialchars($aluno); ?>">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-bold">Enviar imagem do gabarito (scanner)</label>
+      <input type="file" name="gabarito_img" class="form-control" accept="image/*">
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-bold">Respostas (A-E) - preencher manualmente</label>
+      <div class="row g-2">
       <?php
-      $q = $pdo->query("
-            SELECT g.id, g.nome_prova, t.ano, c.sigla 
-            FROM gabaritos g
-            JOIN turmas t ON t.id=g.turma_id
-            JOIN cursos c ON c.id=t.curso_id
-            WHERE g.questao = 1
-            ORDER BY g.nome_prova, c.sigla, t.ano
-        ");
-      foreach($q as $g){
-        $sel = ($gabarito_id==$g['id']) ? 'selected' : '';
-        $turmaLabel = $g['ano']."º ".$g['sigla'];
-        echo "<option value='".$g['id']."' $sel>".$g['nome_prova']." - ".$turmaLabel."</option>";
+      $stmt = $pdo->prepare("
+          SELECT questao 
+          FROM gabaritos 
+          WHERE nome_prova=(SELECT nome_prova FROM gabaritos WHERE id=?) 
+            AND turma_id=(SELECT turma_id FROM gabaritos WHERE id=?)
+          ORDER BY questao
+      ");
+      $stmt->execute(array($gabarito_id, $gabarito_id));
+      $questoes = $stmt->fetchAll(PDO::FETCH_COLUMN);
+
+      foreach($questoes as $q){
+          $val = isset($respostas[$q]) ? $respostas[$q] : '';
+          echo "
+          <div class='col-2'>
+            <input type='text' name='respostas[$q]' 
+                   class='form-control text-center text-uppercase' 
+                   maxlength='1' placeholder='Q$q' value='$val'>
+          </div>";
       }
       ?>
-    </select>
-  </div>
-
-  <?php if($gabarito_id): ?>
-  <div class="mb-3">
-    <label>Aluno</label>
-    <input type="text" name="aluno" class="form-control" required value="<?php echo htmlspecialchars($aluno); ?>">
-  </div>
-
-  <div class="mb-3">
-    <label>Enviar imagem do gabarito (scanner)</label>
-    <input type="file" name="gabarito_img" class="form-control" accept="image/*">
-  </div>
-
-  <div class="mb-3">
-    <label>Respostas (A-E) - caso queira preencher manualmente</label>
-    <?php
-    $stmt = $pdo->prepare("
-        SELECT questao 
-        FROM gabaritos 
-        WHERE nome_prova=(SELECT nome_prova FROM gabaritos WHERE id=?) 
-          AND turma_id=(SELECT turma_id FROM gabaritos WHERE id=?)
-        ORDER BY questao
-    ");
-    $stmt->execute(array($gabarito_id, $gabarito_id));
-    $questoes = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-    foreach($questoes as $q){
-        $val = isset($respostas[$q]) ? $respostas[$q] : '';
-        echo "<input type='text' name='respostas[$q]' class='form-control mb-1' placeholder='Q$q' value='$val'>";
-    }
-    ?>
-  </div>
-
-  <button class="btn btn-primary" type="submit">Salvar e Comparar</button>
-  <?php endif; ?>
-</form>
-
-<?php if(count($comparar)>0): ?>
-<h3>📊 Resultado Comparativo</h3>
-<div class="card mb-3">
-    <div class="card-header"><strong>Resultado do Aluno</strong></div>
-    <div class="card-body">
-        <ul class="list-group">
-        <?php foreach($comparar as $c): ?>
-            <li class="list-group-item">
-                Q<?php echo $c['questao']; ?> - Resposta: <?php echo $c['resposta']; ?> | Gabarito: <?php echo $c['gabarito']; ?> | 
-                <?php echo $c['correto'] ? "✅" : (($c['resposta']=='-') ? "❌ (não respondeu)" : "❌"); ?>
-            </li>
-        <?php endforeach; ?>
-        </ul>
+      </div>
     </div>
+
+    <div class="text-center">
+      <button class="btn btn-primary px-4" type="submit">💾 Salvar e Comparar</button>
+    </div>
+    <?php endif; ?>
+  </form>
+
+  <?php if(count($comparar)>0): ?>
+  <h3>📊 Resultado Comparativo</h3>
+  <div class="card mb-3">
+      <div class="card-header bg-success text-white"><strong>Resultado do Aluno</strong></div>
+      <div class="card-body">
+          <div class="d-flex flex-wrap gap-2">
+          <?php foreach($comparar as $c): ?>
+              <span class="badge <?php echo $c['correto'] ? 'bg-success' : 'bg-danger'; ?> p-2">
+                  Q<?php echo $c['questao']; ?> → Resp: <?php echo $c['resposta']; ?> | Gab: <?php echo $c['gabarito']; ?> 
+                  <?php echo $c['correto'] ? "✅" : (($c['resposta']=='-') ? "❌ (vazio)" : "❌"); ?>
+              </span>
+          <?php endforeach; ?>
+          </div>
+      </div>
+  </div>
+  <?php endif; ?>
 </div>
-<?php endif; ?>
 
 </body>
 </html>
+

@@ -61,43 +61,74 @@ $turmas = $pdo->query("SELECT t.id, c.sigla, t.ano FROM turmas t JOIN cursos c O
 <meta charset="UTF-8">
 <title>Relatório por Turma e Aluno</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+    body {
+        background: linear-gradient(135deg, #00695c, #11301b, #539d58);
+        min-height: 100vh;
+        font-family: 'Red Hat Display', sans-serif;
+    }
+    h2 {
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 30px;
+        color: #fff;
+        text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+    }
+    .card {
+        border-radius: 15px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .card-header {
+        font-size: 1.1rem;
+    }
+    .btn-primary {
+        background-color: #1e5631;
+        border: none;
+    }
+    .btn-primary:hover {
+        background-color: #28a745;
+    }
+</style>
 </head>
-<body class="container py-4">
+<body class="container py-5">
 
 <h2>📑 Relatório de Provas</h2>
 
-<form method="get" class="mb-4">
-    <div class="mb-3">
-        <label>Selecionar Turma</label>
-        <select name="turma_id" class="form-select" onchange="this.form.submit()">
-            <option value="">-- Selecione --</option>
-            <?php foreach ($turmas as $t): ?>
-                <option value="<?php echo $t['id']; ?>" <?php echo ($t['id'] == $turma_id) ? "selected" : ""; ?>>
-                    <?php echo $t['sigla'] . " " . $t['ano'] . "º"; ?>
-                </option>
-            <?php endforeach; ?>
-        </select>
-    </div>
+<div class="card p-4 mb-4">
+    <form method="get">
+        <div class="mb-3">
+            <label class="form-label">Selecionar Turma</label>
+            <select name="turma_id" class="form-select" onchange="this.form.submit()">
+                <option value="">-- Selecione --</option>
+                <?php foreach ($turmas as $t): ?>
+                    <option value="<?php echo $t['id']; ?>" <?php echo ($t['id'] == $turma_id) ? "selected" : ""; ?>>
+                        <?php echo $t['sigla'] . " " . $t['ano'] . "º"; ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+        </div>
 
-    <?php if ($turma_id): ?>
-    <div class="mb-3">
-        <label>Nome do Aluno</label>
-        <input type="text" name="aluno" class="form-control" value="<?php echo htmlspecialchars($aluno); ?>">
-    </div>
-    <button type="submit" class="btn btn-primary">Ver Relatório</button>
-    <?php endif; ?>
-</form>
+        <?php if ($turma_id): ?>
+        <div class="mb-3">
+            <label class="form-label">Nome do Aluno</label>
+            <input type="text" name="aluno" class="form-control" value="<?php echo htmlspecialchars($aluno); ?>">
+        </div>
+        <button type="submit" class="btn btn-primary w-100">🔎 Ver Relatório</button>
+        <?php endif; ?>
+    </form>
+</div>
 
 <?php if ($aluno && $turma_id && count($comparar) > 0): ?>
-<div class="card mb-3">
-    <div class="card-header bg-primary text-white">
+<div class="card mb-4">
+    <div class="card-header bg-success text-white text-center">
         <strong>Aluno:</strong> <?php echo htmlspecialchars($aluno); ?> |
         <strong>Prova:</strong> <?php echo htmlspecialchars($nome_prova); ?> |
         <strong>Acertos:</strong> <?php echo $acertos . " / " . count($comparar); ?>
     </div>
     <div class="card-body">
-        <table class="table table-sm table-bordered text-center align-middle">
-            <thead class="table-light">
+        <table class="table table-bordered text-center align-middle">
+            <thead class="table-success">
                 <tr>
                     <th>Questão</th>
                     <th>Resposta do Aluno</th>
@@ -119,10 +150,13 @@ $turmas = $pdo->query("SELECT t.id, c.sigla, t.ano FROM turmas t JOIN cursos c O
     </div>
 </div>
 <?php elseif ($aluno && $turma_id): ?>
-<p class="text-danger">⚠️ Nenhum dado encontrado para este aluno.</p>
+<div class="alert alert-danger text-center">⚠️ Nenhum dado encontrado para este aluno.</div>
 <?php endif; ?>
 
-<a href="index.html" class="btn btn-secondary mt-3">🏠 Home</a>
+<div class="text-center mt-4">
+    <a href="cad_respostas.php" class="btn btn-secondary">voltar</a>
+    <a href="index.html" class="btn btn-secondary">inicio</a>
+</div>
 
 </body>
 </html>
